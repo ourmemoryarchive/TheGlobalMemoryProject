@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>The Global Memory Project</title>
+<style>
+  :root{--bg:#f7e7dc;--card:#fcf6eb;--txt:#d18958;--sub:#96592f;--heart:#b54545;--btn:#e0ab51;--in:#3d2510;--link:#d49b74;}
+  *{box-sizing:border-box;margin:0;padding:0;font-family: "Garamond";}
+  body{background:var(--bg);color:var(--txt);min-height:100vh;padding:25px;text-align:center;}
+  header{display:flex;justify-content:space-between;position:fixed;top:25px;left:25px;right:25px;z-index:100;align-items:center;}
+  .nav-btn{background:var(--btn);padding:6px 16px;border-radius:30px;text-decoration:none;color:white;font-weight:600;font-size:0.85rem;cursor:pointer;border:none;}
+  .hero{margin-top:120px;margin-bottom:40px;}
+  .hero h1{font-size:3.5rem;margin-bottom:8px;}
+.hero p{color:var(--sub);font-size:1.15rem;max-width:680px;margin:0 auto;line-height:1.6;}
+  .room-tag{background:rgba(209,137,88,0.15);color:var(--sub);display:inline-block;padding:8px 18px;border-radius:20px;font-weight:700;margin-top:15px;font-size:0.95rem;}
+  .page-view{display:none;opacity:0;transition:0.4s;}
+  .page-view.active{display:block;}
+  .page-view.fade-in{opacity:1;}
+  .grid{display:grid;grid-template-columns:repeat(5,170px);gap:40px;justify-content:center;position:relative;padding-bottom:140px;margin-top:40px;}
+  .line{position:absolute;width:100%;height:2px;background:rgba(209,137,88,0.2);left:0;z-index:-1;}
+  .card{background:var(--card);width:100%;height:100%;border-radius:8px;object-fit:cover;box-shadow:0 8px 16px rgba(0,0,0,0.05);display:flex;align-items:center;justify-content:center;cursor:pointer;transform:rotate(var(--r,0deg));transition:0.2s;position:relative;}
+  .card:hover{transform:translateY(-8px) scale(1.03);}
+  .share-btn{position:fixed;bottom:30px;left:30px;background:var(--btn);color:white;padding:10px 22px;border-radius:30px;border:1.5px dashed white;font-weight:700;cursor:pointer;z-index:90;}
+  .overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.2);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:1000;}
+  .modal{background:var(--card);padding:30px;border-radius:12px;width:90%;max-width:400px;position:relative;color:var(--in);}
+  .close{position:absolute;top:15px;right:20px;cursor:pointer;font-weight:bold;}
+  textarea{width:100%;padding:10px;border:1px dashed #ccc;border-radius:6px;height:100px;margin:15px 0;resize:none;}
+  .sub-btn{background:var(--btn);color:white;border:none;padding:10px;width:100%;border-radius:20px;font-weight:700;cursor:pointer;margin-top:5px;}
+  #teamP{padding-top:90px;padding-bottom:40px;}
+  .team-container{background:var(--card);max-width:780px;margin:0 auto 30px;padding:35px;border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,0.05);color:var(--in);display:flex;gap:30px;flex-direction:row;align-items:center;text-align:left;position:relative;}
+  .p-img{width:220px;height:220px;flex-shrink:0;object-fit:cover;border-radius:14px;border:3px solid var(--btn);background:#e2d2c7;}
+  .team-info{flex:1;}
+  @media (max-width:650px){.team-container{flex-direction:column !important;text-align:center;}.p-img{width:180px;height:180px;}}
+  .del-btn{display:none;position:absolute;top:10px;right:10px;background:var(--heart);color:white;border:none;border-radius:4px;padding:2px 6px;font-size:0.7rem;font-weight:bold;z-index:20;cursor:pointer;}
+  body.admin-mode .del-btn{display:block;}
+  .floating-element{font-size:1rem;display:inline-block;animation:float 3s ease-in-out infinite;}
+  @keyframes float{0%{transform:translateY(0px);}50%{transform:translateY(-10px);}100%{transform:translateY(0px);}}
+</style>
+</head>
+<body>
+  <header>
+    <div style="font-weight:800;font-size:1.5rem;cursor:pointer;" onclick="showA()">The Global Memory Project</div>
+    <nav>
+      <button class="nav-btn" onclick="showT()">Our Team</button>
+      <button class="nav-btn" id="wBtn" onclick="openW()" style="margin-left:8px;">Write</button>
+    </nav>
+  </header>
+
+  <div id="archP" class="page-view active fade-in">
+    <div class="hero">
+      <h1>The Global Memory Project</h1>
+      <p>We hope to address worsening mental health and emotional isolation by creating a global platform for people to share and swap their favourite memories, allowing people to appreciate the good in humanity instead of focusing on the bad.</p>
+      <div class="room-tag">🌐 Global Public Archive</div>
+    </div>
+    <div class="floating-element">
+      <h2 style="margin-top:20px; font-family: Garamond;">Prompt of the month: "Your favourite memory from Summer 2026"</h2>
+    </div>
+    <div style="position:relative;max-width:1000px;margin:0 auto;">
+      <div class="line" style="top:110px"></div>
+      <div class="line" style="top:370px"></div>
+      <div class="line" style="top:630px"></div>
+      <div class="grid" id="grid"></div>
+    </div>
+    <button class="share-btn" onclick="openW()">share your favorite memory ✉️</button>
+  </div>
+
+  <div id="teamP" class="page-view">
+    <div class="team-container">
+      <img class="p-img" src="angie.JPG" alt="Angie Au - Founder and Team Leader">
+      <div class="team-info">
+        <h2 style="color:var(--link);margin-bottom:4px;">Angie Au</h2>
+        <div style="color:var(--btn);font-weight:600;font-size:0.9rem;text-transform:uppercase;margin-bottom:15px;">Founder and Creator</div>
+        <p style="line-height:1.6;margin-bottom:20px;font-size:0.95rem;">placeholder</p>
+        <button class="nav-btn" onclick="showA()">← Back to Archive</button>
+      </div>
+    </div>
+
+    <div class="team-container">
+      <div class="team-info">
+        <h2 style="color:var(--link);margin-bottom:4px;">Margaret Lam</h2>
+        <div style="color:var(--btn);font-weight:600;font-size:0.9rem;text-transform:uppercase;margin-bottom:15px;">Head of Software Development</div>
+        <p style="line-height:1.6;margin-bottom:20px;font-size:0.95rem;">placeholder</p>
+        <button class="nav-btn" onclick="showA()">← Back to Archive</button>
+      </div>
+      <img class="p-img" src="c:\Users\user\Downloads\cat 1.jpeg" alt="Margaret Lam - Head of Software Development">
+    </div>
+
+    <div class="team-container">
+      <img class="p-img" src="chloe.JPG" alt="Chloe Kai - Head of Communications and Socials">
+      <div class="team-info">
+        <h2 style="color:var(--link);margin-bottom:4px;">Chloe Kai</h2>
+        <div style="color:var(--btn);font-weight:600;font-size:0.9rem;text-transform:uppercase;margin-bottom:15px;">Head of Communications</div>
+        <p style="line-height:1.6;margin-bottom:20px;font-size:0.95rem;">placeholder</p>
+        <button class="nav-btn" onclick="showA()">← Back to Archive</button>
+      </div>
+    </div>
+
+    <div class="team-container">
+      <div class="team-info">
+        <h2 style="color:var(--link);margin-bottom:4px;">Ethan Choi</h2>
+        <div style="color:var(--btn);font-weight:600;font-size:0.9rem;text-transform:uppercase;margin-bottom:15px;">Head of Visual Design</div>
+        <p style="line-height:1.6;margin-bottom:20px;font-size:0.95rem;">placeholder</p>
+        <button class="nav-btn" onclick="showA()">← Back to Archive</button>
+      </div>
+      <img class="p-img" src="ethan.JPG" alt="Ethan Choi - Head of Visual Design">
+    </div>
+  </div>
+
+  <div class="overlay" id="readO" onclick="closeM()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <span class="close" onclick="closeM()">✕</span>
+      <div style="color:var(--heart);font-size:1.5rem">♥</div>
+      <p id="readT" style="margin-top:10px;line-height:1.5;"></p>
+    </div>
+  </div>
+
+  <div class="overlay" id="writeO" onclick="closeM()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <span class="close" onclick="closeM()">✕</span>
+      <form onsubmit="subM(event)">
+        <h2>Add to Archive</h2>
+        <h3 style="margin-top:20px; font-family: Garamond; color: var(--link);">"Your favorite memory from Summer 2026"</h3>
+        <textarea id="mInput" required></textarea>
+        <button type="submit" class="sub-btn">seal and send 💌</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const defaultSaves = [
+      "I was in the mountains in Japan and awake during sunrise. It's such a sweet memory to me: I could see a reflective lake in the middle of the mountains and a sky so beautiful I can't describe it in words. I was sprinting and laughing and I just couldn't believe my eyes.",
+      "karaoke with my friends when I was six... we were elite!",
+      "I saw a rainbow.",
+      "At homecoming, I fell in love with my wife.",
+      "Seeing the northern lights in Finland was a blessing.",
+      "I used to bike around the neighborhood with my best friends and one day we decided to build a tree house. Guess what, it's still here.",
+      "sitting at the beach alone and happy watching the sun melt into the horizon",
+      "I went seashell hunting in Spain and I found so many treasures at the beach",
+      "I went to Oxford Summer Camp and fell in love with the school and made a ton of friends.",
+      "Laughed so hard my stomach hurt during a presentation at school."
+    ];
+
+    function getSaves() {
+      const stored = localStorage.getItem('oma_saves_GLOBAL');
+      if (!stored) {
+        localStorage.setItem('oma_saves_GLOBAL', JSON.stringify(defaultSaves));
+        return defaultSaves;
+      }
+      return JSON.parse(stored) || [];
+    }
+
+    let saves = getSaves();
+    const grid = document.getElementById('grid');
+    const limit = 20;
+    let displayed = 0;
+    const badWords = ["hate", "ugly", "stupid", "fuck", "ew", "gross", "fck", "shit", "piss", "kill", "yourself", "kill yourself", "fucking hell", "hell", "disgusting", "idiot", "stupid", "dumbass", "bitch", "slut", "hoe", "stfu", "sybau", "shut up", "fuck off", "asshole", "ass", "cunt", "a-hole", "bop"];
+
+    if (new URLSearchParams(window.location.search).get('admin') === 'true') {
+      document.body.classList.add('admin-mode');
+    }
+
+    function makeCard(txt, idx) {
+      const el = document.createElement('div');
+      el.className = 'card';
+      el.style.setProperty('--r', (Math.random() * 6 - 3).toFixed(1) + 'deg');
+      el.innerHTML = `<button class="del-btn" onclick="delM(${idx}, event)">✕ Delete</button><div style="color:var(--heart);height: 250px; display: flex; align-items: center; justify-content: center; font-size:1.5rem">&hearts;</div>`;
+      el.onclick = () => {
+        document.getElementById('readT').innerText = txt;
+        document.getElementById('readO').style.display = 'flex';
+      };
+      grid.appendChild(el);
+    }
+
+    function delM(idx, e) {
+      e.stopPropagation();
+      if (confirm("Permanently erase this letter?")) {
+        saves.splice(idx, 1);
+        localStorage.setItem('oma_saves_GLOBAL', JSON.stringify(saves));
+        draw();
+      }
+    }
+
+    function draw() {
+      grid.innerHTML = '';
+      displayed = Math.min(limit, saves.length);
+      for (let i = saves.length - 1; i >= saves.length - displayed; i--) {
+        if (saves[i]) makeCard(saves[i], i);
+      }
+      localStorage.setItem('oma_saves_GLOBAL', JSON.stringify(saves));
+    }
+
+    function loadMore() {
+      if (displayed >= saves.length) return;
+      let next = Math.min(displayed + limit, saves.length);
+      for (let i = saves.length - 1 - displayed; i >= saves.length - next; i--) {
+        if (saves[i]) makeCard(saves[i], i);
+      }
+      displayed = next;
+    }
+
+    window.onscroll = () => {
+      if (document.getElementById('archP').classList.contains('active') && (window.innerHeight + window.scrollY) >= document.body.offsetHeight - 150) {
+        loadMore();
+      }
+    };
+
+    function switchP(hId, sId) {
+      const h = document.getElementById(hId);
+      const s = document.getElementById(sId);
+      h.classList.remove('fade-in');
+      setTimeout(() => {
+        h.classList.remove('active');
+        s.className += ' active';
+        setTimeout(() => {
+          s.className += ' fade-in';
+        }, 50);
+      }, 400);
+    }
+
+    function showT() {
+      if (!document.getElementById('teamP').classList.contains('active')) {
+        switchP('archP', 'teamP');
+        document.getElementById('wBtn').style.display = 'none';
+        window.scrollTo({top: 0});
+      }
+    }
+
+    function showA() {
+      if (!document.getElementById('archP').classList.contains('active')) {
+        switchP('teamP', 'archP');
+        document.getElementById('wBtn').style.display = 'inline-block';
+      }
+    }
+
+    function openW() {
+      document.getElementById('writeO').style.display = 'flex';
+    }
+
+    function closeM() {
+      document.getElementById('readO').style.display = 'none';
+      document.getElementById('writeO').style.display = 'none';
+    }
+
+    function subM(e) {
+      e.preventDefault();
+      const input = document.getElementById('mInput');
+      const val = input.value.trim();
+      const clean = val.toLowerCase();
+      if (badWords.some(word => clean.includes(word))) {
+        alert("Let's keep this space warm and uplifting! Please remove negative terms. 🤍");
+        return;
+      }
+      if (val) {
+        saves.push(val);
+        localStorage.setItem('oma_saves_GLOBAL', JSON.stringify(saves));
+        input.value = '';
+        closeM();
+        draw();
+      }
+    }
+
+    draw();
+  </script>
+</body>
+</html>
+
